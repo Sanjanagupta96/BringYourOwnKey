@@ -16,10 +16,20 @@ export interface Provider {
   validateKey: (key: string) => boolean;
 }
 
+export type ThemeMode = "auto" | "light" | "dark";
+
 export interface BYOKConfig {
   projectId: string;
   providers: Provider[];
   accentColor?: string;
+  theme?: ThemeMode;
+}
+
+export interface SettingsUIOptions {
+  isFirstRun?: boolean;
+  theme?: ThemeMode;
+  onSave?: (provider: string, key: string, model: string) => void;
+  onCancel?: () => void;
 }
 
 export interface StoredSettings {

@@ -247,6 +247,7 @@ const byok = createBYOK({
   projectId: "my-app",
   providers: [PROVIDERS.groq, PROVIDERS.openai, PROVIDERS.gemini],
   accentColor: "#6366f1",
+  theme: "auto", // "auto" (default, follows system/app theme), "dark", or "light"
 });
 ```
 
@@ -314,10 +315,10 @@ const res = await fetch("/api/analyze", {
 
 | Export | Type | Description |
 |---|---|---|
-| `createBYOK(config)` | Function | Creates a BYOK instance. Config accepts `projectId`, `providers[]`, optional `accentColor`. |
+| `createBYOK(config)` | Function | Creates a BYOK instance. Config accepts `projectId`, `providers[]`, optional `accentColor`, optional `theme` (`"auto"` \| `"light"` \| `"dark"`). |
 | `getHeaders()` | `() → BYOKHeaders \| null` | Returns the 3 headers ready to spread. Returns `null` if no key is configured. |
 | `guardFirstRun()` | `() → Promise<boolean>` | Opens the modal if unconfigured. Resolves `true` if already set, `false` after the user saves. |
-| `openSettings(opts)` | `({ onSave?, onCancel? }) → SettingsUI` | Opens the settings modal programmatically. |
+| `openSettings(opts)` | `(opts?: SettingsUIOptions) → SettingsUI` | Opens the settings modal programmatically. Options accept `isFirstRun`, `theme`, `onSave`, `onCancel`. |
 | `PROVIDERS` | Object | Pre-built provider presets: `PROVIDERS.groq`, `PROVIDERS.openai`, `PROVIDERS.gemini`. |
 | `KeyManager` | Class | Direct `localStorage` access. Use `keyManager.clearAll()` to reset a user's saved key. |
 

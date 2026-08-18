@@ -1,8 +1,16 @@
-import type { BYOKConfig, BYOKHeaders, Provider } from "./types";
+import type { BYOKConfig, BYOKHeaders, Provider, SettingsUIOptions, ThemeMode } from "./types";
 import { KeyManager } from "./KeyManager";
 import { SettingsUI } from "./SettingsUI";
 
-export type { BYOKConfig, BYOKHeaders, Provider, ModelOption, StoredSettings } from "./types";
+export type {
+  BYOKConfig,
+  BYOKHeaders,
+  Provider,
+  ModelOption,
+  StoredSettings,
+  ThemeMode,
+  SettingsUIOptions,
+} from "./types";
 export { KeyManager } from "./KeyManager";
 export { SettingsUI } from "./SettingsUI";
 
@@ -58,7 +66,7 @@ export const PROVIDERS = {
     defaultModel: "gemini/gemini-2.5-flash",
     validateKey: (k: string) => k.startsWith("AIza") && k.length > 20,
   },
-}satisfies Record<string, Provider>;;
+} satisfies Record<string, Provider>;
 
 // ── Main Entry Point ─────────────────────────────────────────────────────────
 
@@ -89,11 +97,7 @@ export function createBYOK(config: BYOKConfig) {
   const keyManager = new KeyManager(config.projectId);
 
   /** Open the settings modal programmatically. */
-  function openSettings(options: {
-    isFirstRun?: boolean;
-    onSave?: (provider: string, key: string, model: string) => void;
-    onCancel?: () => void;
-  } = {}): SettingsUI {
+  function openSettings(options: SettingsUIOptions = {}): SettingsUI {
     document.querySelector("byok-settings")?.remove();
     const modal = document.createElement("byok-settings") as SettingsUI;
     document.body.appendChild(modal);

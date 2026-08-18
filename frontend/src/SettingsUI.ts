@@ -1,25 +1,142 @@
-import type { BYOKConfig, Provider } from "./types";
+import type { BYOKConfig, Provider, SettingsUIOptions, ThemeMode } from "./types";
 import { KeyManager } from "./KeyManager";
+
+// ── Theme Detection ──────────────────────────────────────────────────────────
+
+function detectDocumentTheme(): "dark" | "light" | null {
+  if (typeof document === "undefined") return null;
+  const docEl = document.documentElement;
+  const body = document.body;
+  if (
+    docEl?.classList.contains("dark") ||
+    body?.classList.contains("dark") ||
+    docEl?.getAttribute("data-theme") === "dark" ||
+    body?.getAttribute("data-theme") === "dark" ||
+    docEl?.getAttribute("data-color-mode") === "dark" ||
+    body?.getAttribute("data-color-mode") === "dark" ||
+    docEl?.getAttribute("data-bs-theme") === "dark" ||
+    body?.getAttribute("data-bs-theme") === "dark"
+  ) {
+    return "dark";
+  }
+  if (
+    docEl?.classList.contains("light") ||
+    body?.classList.contains("light") ||
+    docEl?.getAttribute("data-theme") === "light" ||
+    body?.getAttribute("data-theme") === "light" ||
+    docEl?.getAttribute("data-color-mode") === "light" ||
+    body?.getAttribute("data-color-mode") === "light" ||
+    docEl?.getAttribute("data-bs-theme") === "light" ||
+    body?.getAttribute("data-bs-theme") === "light"
+  ) {
+    return "light";
+  }
+  return null;
+}
 
 // ── Styles ───────────────────────────────────────────────────────────────────
 
 const buildStyles = (accent: string) => `
-  :host { all: initial; }
+  :host {
+    all: initial;
+    --byok-bg-overlay: rgba(0, 0, 0, 0.55);
+    --byok-bg-modal: #ffffff;
+    --byok-border-modal: 1px solid rgba(0, 0, 0, 0.08);
+    --byok-shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.2);
+    --byok-text-title: #0f172a;
+    --byok-text-muted: #64748b;
+    --byok-text-label: #374151;
+    --byok-bg-input: #f8fafc;
+    --byok-bg-input-focus: #ffffff;
+    --byok-border-input: #e2e8f0;
+    --byok-text-input: #0f172a;
+    --byok-placeholder-input: #94a3b8;
+    --byok-bg-instructions: #f8fafc;
+    --byok-border-instructions: #e2e8f0;
+    --byok-text-instructions: #475569;
+    --byok-bg-first-run: linear-gradient(135deg, #eff6ff, #f0fdf4);
+    --byok-border-first-run: #bfdbfe;
+    --byok-text-first-run: #1e40af;
+    --byok-bg-cancel: #f1f5f9;
+    --byok-bg-cancel-hover: #e2e8f0;
+    --byok-text-cancel: #475569;
+    --byok-text-error: #dc2626;
+    --byok-text-saved: #16a34a;
+  }
+
+  :host([data-theme="dark"]),
+  :host(.dark) {
+    --byok-bg-overlay: rgba(0, 0, 0, 0.7);
+    --byok-bg-modal: #1e293b;
+    --byok-border-modal: 1px solid #334155;
+    --byok-shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.6);
+    --byok-text-title: #f8fafc;
+    --byok-text-muted: #94a3b8;
+    --byok-text-label: #cbd5e1;
+    --byok-bg-input: #0f172a;
+    --byok-bg-input-focus: #141e30;
+    --byok-border-input: #334155;
+    --byok-text-input: #f8fafc;
+    --byok-placeholder-input: #64748b;
+    --byok-bg-instructions: #0f172a;
+    --byok-border-instructions: #334155;
+    --byok-text-instructions: #94a3b8;
+    --byok-bg-first-run: linear-gradient(135deg, rgba(30, 58, 138, 0.35), rgba(6, 78, 59, 0.35));
+    --byok-border-first-run: #1e3a8a;
+    --byok-text-first-run: #93c5fd;
+    --byok-bg-cancel: #334155;
+    --byok-bg-cancel-hover: #475569;
+    --byok-text-cancel: #e2e8f0;
+    --byok-text-error: #f87171;
+    --byok-text-saved: #4ade80;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :host(:not([data-theme="light"]):not(.light)) {
+      --byok-bg-overlay: rgba(0, 0, 0, 0.7);
+      --byok-bg-modal: #1e293b;
+      --byok-border-modal: 1px solid #334155;
+      --byok-shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.6);
+      --byok-text-title: #f8fafc;
+      --byok-text-muted: #94a3b8;
+      --byok-text-label: #cbd5e1;
+      --byok-bg-input: #0f172a;
+      --byok-bg-input-focus: #141e30;
+      --byok-border-input: #334155;
+      --byok-text-input: #f8fafc;
+      --byok-placeholder-input: #64748b;
+      --byok-bg-instructions: #0f172a;
+      --byok-border-instructions: #334155;
+      --byok-text-instructions: #94a3b8;
+      --byok-bg-first-run: linear-gradient(135deg, rgba(30, 58, 138, 0.35), rgba(6, 78, 59, 0.35));
+      --byok-border-first-run: #1e3a8a;
+      --byok-text-first-run: #93c5fd;
+      --byok-bg-cancel: #334155;
+      --byok-bg-cancel-hover: #475569;
+      --byok-text-cancel: #e2e8f0;
+      --byok-text-error: #f87171;
+      --byok-text-saved: #4ade80;
+    }
+  }
+
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   .overlay {
     position: fixed; inset: 0; z-index: 9999;
-    background: rgba(0,0,0,0.55);
+    background: var(--byok-bg-overlay);
     display: flex; align-items: center; justify-content: center;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     backdrop-filter: blur(2px);
   }
 
   .modal {
-    background: #fff; border-radius: 14px; width: 460px;
+    background: var(--byok-bg-modal);
+    border: var(--byok-border-modal);
+    border-radius: 14px; width: 460px;
     max-width: 95vw; max-height: 90vh; overflow-y: auto;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    box-shadow: var(--byok-shadow-modal);
     animation: pop .2s cubic-bezier(.34,1.56,.64,1);
+    color: var(--byok-text-title);
   }
   @keyframes pop {
     from { transform: scale(.9) translateY(10px); opacity: 0; }
@@ -27,51 +144,76 @@ const buildStyles = (accent: string) => `
   }
 
   .header { padding: 22px 24px 0; }
-  .header h2 { font-size: 1.1rem; font-weight: 700; color: #0f172a; }
-  .header p  { margin-top: 4px; font-size: .8rem; color: #64748b; }
+  .header h2 { font-size: 1.1rem; font-weight: 700; color: var(--byok-text-title); }
+  .header p  { margin-top: 4px; font-size: .8rem; color: var(--byok-text-muted); }
 
   .body { padding: 18px 24px 24px; }
 
   .first-run {
-    background: linear-gradient(135deg, #eff6ff, #f0fdf4);
-    border: 1px solid #bfdbfe; border-radius: 10px;
-    padding: 12px 14px; font-size: .8rem; color: #1e40af;
+    background: var(--byok-bg-first-run);
+    border: 1px solid var(--byok-border-first-run);
+    border-radius: 10px;
+    padding: 12px 14px; font-size: .8rem; color: var(--byok-text-first-run);
     margin-bottom: 18px; line-height: 1.5;
   }
 
   .field { margin-bottom: 16px; }
-  .field label { display: block; font-size: .72rem; font-weight: 600; color: #374151; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .field label {
+    display: block; font-size: .72rem; font-weight: 600;
+    color: var(--byok-text-label);
+    text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px;
+  }
 
   select, input {
-    width: 100%; padding: 9px 12px; border: 1.5px solid #e2e8f0;
-    border-radius: 9px; font-size: .85rem; color: #0f172a;
-    background: #f8fafc; outline: none;
-    transition: border-color .15s, box-shadow .15s;
+    width: 100%; padding: 9px 12px;
+    border: 1.5px solid var(--byok-border-input);
+    border-radius: 9px; font-size: .85rem;
+    color: var(--byok-text-input);
+    background: var(--byok-bg-input);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background-color .15s, color .15s;
+    color-scheme: light dark;
   }
-  select:focus, input:focus { border-color: ${accent}; box-shadow: 0 0 0 3px ${accent}22; background: #fff; }
+  select option {
+    background: var(--byok-bg-modal);
+    color: var(--byok-text-input);
+  }
+  select:focus, input:focus {
+    border-color: ${accent};
+    box-shadow: 0 0 0 3px ${accent}33;
+    background: var(--byok-bg-input-focus);
+  }
   input { font-family: "SF Mono", "Fira Code", monospace; }
+  input::placeholder { color: var(--byok-placeholder-input); }
 
   .instructions {
     margin-top: 10px; padding: 10px 14px;
-    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
-    font-size: .78rem; color: #475569; line-height: 1.5;
+    background: var(--byok-bg-instructions);
+    border: 1px solid var(--byok-border-instructions);
+    border-radius: 8px;
+    font-size: .78rem; color: var(--byok-text-instructions); line-height: 1.5;
   }
   .instructions a { color: ${accent}; text-decoration: none; font-weight: 600; }
   .instructions a:hover { text-decoration: underline; }
 
-  .error { color: #dc2626; font-size: .78rem; margin-top: 6px; }
+  .error { color: var(--byok-text-error); font-size: .78rem; margin-top: 6px; }
 
   .actions { display: flex; gap: 10px; margin-top: 20px; }
   .actions button {
     flex: 1; padding: 10px; border-radius: 9px; font-size: .85rem;
     font-weight: 600; cursor: pointer; transition: all .15s; border: none;
   }
-  .btn-cancel { background: #f1f5f9; color: #475569; }
-  .btn-cancel:hover { background: #e2e8f0; }
+  .btn-cancel {
+    background: var(--byok-bg-cancel);
+    color: var(--byok-text-cancel);
+  }
+  .btn-cancel:hover {
+    background: var(--byok-bg-cancel-hover);
+  }
   .btn-save { background: ${accent}; color: #fff; }
   .btn-save:hover { filter: brightness(1.1); }
 
-  .saved { text-align: center; color: #16a34a; font-weight: 600; padding: 8px 0; }
+  .saved { text-align: center; color: var(--byok-text-saved); font-weight: 600; padding: 8px 0; }
 `;
 
 // ── Web Component ────────────────────────────────────────────────────────────
@@ -88,19 +230,33 @@ export class SettingsUI extends HTMLElement {
     this.root = this.attachShadow({ mode: "open" });
   }
 
+  setTheme(theme: ThemeMode) {
+    if (theme === "dark") {
+      this.setAttribute("data-theme", "dark");
+    } else if (theme === "light") {
+      this.setAttribute("data-theme", "light");
+    } else {
+      const detected = detectDocumentTheme();
+      if (detected) {
+        this.setAttribute("data-theme", detected);
+      } else {
+        this.removeAttribute("data-theme");
+      }
+    }
+  }
+
   init(
     config: BYOKConfig,
     keyManager: KeyManager,
-    options: {
-      isFirstRun?: boolean;
-      onSave?: (provider: string, key: string, model: string) => void;
-      onCancel?: () => void;
-    } = {}
+    options: SettingsUIOptions = {}
   ) {
     this.config = config;
     this.keyManager = keyManager;
     this.onSave = options.onSave;
     this.onCancel = options.onCancel;
+
+    const theme = options.theme ?? config.theme ?? "auto";
+    this.setTheme(theme);
 
     const accent = config.accentColor ?? "#6366f1";
     const providers = config.providers;
